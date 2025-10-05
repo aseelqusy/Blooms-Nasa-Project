@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BloomWatch – Global Bloom Map</title>
+
+    <!-- Pico.css (lightweight CSS framework) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+
+    <!-- Leaflet (interactive maps) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Custom styles -->
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+    <header class="container">
+        <nav>
+            <ul>
+                <li><strong>BloomWatch</strong></li>
+            </ul>
+            <ul>
+                <li><a href="#explore" class="contrast" data-tab="explore">Explore</a></li>
+                <li><a href="#about" class="contrast" data-tab="about">About</a></li>
+                <li><a href="https://github.com/" target="_blank" class="secondary">GitHub</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- Explore tab -->
+        <section id="tab-explore" class="tab active">
+            <article>
+                <header>
+                    <h2>Interactive Bloom Map</h2>
+                    <p>Explore bloom events across the world using sample data (can be replaced with NASA data later).
+                    </p>
+                </header>
+
+                <div class="grid responsive-columns">
+                    <!-- Sidebar -->
+                    <aside class="sidebar">
+                        <h5>Filters</h5>
+
+                        <label for="dateFrom">From date</label>
+                        <input id="dateFrom" type="date" />
+
+                        <label for="dateTo">To date</label>
+                        <input id="dateTo" type="date" />
+
+                        <label for="species">Species (optional)</label>
+                        <select id="species">
+                            <option value="">All</option>
+                            <option value="almond">Almond</option>
+                            <option value="olive">Olive</option>
+                            <option value="wildflowers">Wildflowers</option>
+                            <option value="cherry">Cherry</option>
+                        </select>
+
+                        <label for="heatmapToggle">
+                            <input id="heatmapToggle" type="checkbox" disabled />
+                            Show Heatmap (future feature)
+                        </label>
+
+                        <button id="applyFilters">Apply Filters</button>
+
+                        <hr />
+                        <small>Visible points:</small>
+                        <h3 id="count">0</h3>
+
+                        <details>
+                            <summary>Upload new data</summary>
+                            <p>You can upload a GeoJSON file to replace the sample data.</p>
+                            <input type="file" id="fileInput" accept=".geojson,.json" />
+                        </details>
+                    </aside>
+
+                    <!-- Map -->
+                    <section class="map-wrap">
+                        <div id="map"></div>
+                    </section>
+                </div>
+            </article>
+        </section>
+
+        <!-- About tab -->
+        <section id="tab-about" class="tab">
+            <article>
+                <header>
+                    <h2>About BloomWatch</h2>
+                </header>
+                <p>
+                    BloomWatch is a lightweight demo tool to visualize and track flowering events globally.
+                    This version uses sample GeoJSON data for rapid prototyping. Future versions can connect
+                    to NASA Earth observation sources such as MODIS, VIIRS, or Landsat via Earthdata or
+                    Google Earth Engine. The goal is to demonstrate the idea within a short timeframe.
+                </p>
+
+                <h5>Roadmap (Future)</h5>
+                <ul>
+                    <li>Retrieve NDVI/EVI vegetation indices over time for selected regions.</li>
+                    <li>Detect seasonal “peak bloom” and compare between years.</li>
+                    <li>Add Heatmap and tile-based data visualization for large datasets.</li>
+                    <li>Build a simple predictive model for upcoming bloom events.</li>
+                </ul>
+
+                <h5>Useful NASA Resources</h5>
+                <ul>
+                    <li>NASA Earthdata Search</li>
+                    <li>Giovanni</li>
+                    <li>Worldview</li>
+                </ul>
+            </article>
+        </section>
+    </main>
+
+    <footer class="container">
+        <small>© 2025 BloomWatch — Demo MVP</small>
+    </footer>
+
+    <script>
+        // ---------- Sample GeoJSON Data ----------
+        const sampleData = {
+            "type": "FeatureCollection",
+            "features": [
+                { "type": "Feature", "properties": { "date": "2025-03-15", "species": "almond" }, "geometry": { "type": "Point", "coordinates": [35.2, 31.8] } },
+                { "type": "Feature", "properties": { "date": "2025-03-28", "species": "almond" }, "geometry": { "type": "Point", "coordinates": [35.0, 31.5] } },
+                { "type": "Feature", "properties": { "date": "2025-04-10", "species": "olive" }, "geometry": { "type": "Point", "coordinates": [34.9, 31.7] } },
+                { "type": "Feature", "properties": { "date": "2025-04-18", "species": "wildflowers" }, "geometry": { "type": "Point", "coordinates": [36.8, 32.3] } },
+                { "type": "Feature", "properties": { "date": "2025-05-02", "species": "cherry" }, "geometry": { "type": "Point", "coordinates": [139.7, 35.7] } },
+                { "type": "Feature", "properties": { "date": "2025-04-05", "species": "cherry" }, "geometry": { "type": "Point", "coordinates": [135.5, 34.7] } },
+                { "type": "Feature", "properties": { "date": "2025-03-22", "species": "wildflowers" }, "geometry": { "type": "Point", "coordinates": [-118.2, 34.05] } },
+                { "type": "Feature", "properties": { "date": "2025-03-30", "species": "olive" }, "geometry": { "type": "Point", "coordinates": [12.5, 41.9] } },
+                { "type": "Feature", "properties": { "date": "2025-04-12", "species": "almond" }, "geometry": { "type": "Point", "coordinates": [-3.7, 40.4] } },
+                { "type": "Feature", "properties": { "date": "2025-04-25", "species": "wildflowers" }, "geometry": { "type": "Point", "coordinates": [2.17, 41.38] } }
+            ]
+        };
+
+        // ---------- Tab Switch ----------
+        const tabs = document.querySelectorAll('a[data-tab]');
+        const tabSections = {
+            explore: document.getElementById('tab-explore'),
+            about: document.getElementById('tab-about')
+        };
+        tabs.forEach(a => {
+            a.addEventListener('click', () => {
+                const name = a.getAttribute('data-tab');
+                Object.values(tabSections).forEach(s => s.classList.remove('active'));
+                tabSections[name].classList.add('active');
+            });
+        });
+
+        // ---------- Map Initialization ----------
+        const map = L.map('map', { zoomControl: true }).setView([31.8, 35.2], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 18,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        let layerGroup = L.layerGroup().addTo(map);
+
+        const dateFromEl = document.getElementById('dateFrom');
+        const dateToEl = document.getElementById('dateTo');
+        const speciesEl = document.getElementById('species');
+        const countEl = document.getElementById('count');
+        const applyBtn = document.getElementById('applyFilters');
+        const fileInput = document.getElementById('fileInput');
+
+        // Default date range
+        const dates = sampleData.features.map(f => new Date(f.properties.date));
+        const minDate = new Date(Math.min(...dates));
+        const maxDate = new Date(Math.max(...dates));
+        const fmt = d => d.toISOString().slice(0, 10);
+        dateFromEl.value = fmt(minDate);
+        dateToEl.value = fmt(maxDate);
+
+        let currentData = sampleData;
+
+        function filterAndRender() {
+            const from = dateFromEl.value ? new Date(dateFromEl.value) : null;
+            const to = dateToEl.value ? new Date(dateToEl.value) : null;
+            const sp = speciesEl.value.trim();
+
+            layerGroup.clearLayers();
+            let shown = 0;
+            const features = currentData.features || [];
+            features.forEach(f => {
+                const d = new Date(f.properties?.date || '');
+                const s = (f.properties?.species || '').toLowerCase();
+                const [lon, lat] = f.geometry?.coordinates || [];
+                if (isNaN(d)) return;
+                if (from && d < from) return;
+                if (to && d > to) return;
+                if (sp && s !== sp) return;
+
+                const marker = L.circleMarker([lat, lon], {
+                    radius: 6,
+                    weight: 1
+                }).bindPopup(`
+          <strong>Species:</strong> ${f.properties?.species || 'N/A'}<br>
+          <strong>Date:</strong> ${fmt(d)}<br>
+          <small>(${lat.toFixed(4)}, ${lon.toFixed(4)})</small>
+        `);
+                marker.addTo(layerGroup);
+                shown++;
+            });
+            countEl.textContent = shown.toString();
+            if (shown > 0) {
+                const bounds = L.featureGroup(layerGroup.getLayers()).getBounds();
+                if (bounds.isValid()) map.fitBounds(bounds.pad(0.2));
+            }
+        }
+
+        filterAndRender();
+        applyBtn.addEventListener('click', filterAndRender);
+
+        // Upload new GeoJSON file
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const json = JSON.parse(text);
+                if (json.type !== 'FeatureCollection') throw new Error('File must be a GeoJSON FeatureCollection.');
+                currentData = json;
+                const ds = (currentData.features || []).map(f => new Date(f.properties?.date || ''));
+                if (ds.length) {
+                    const dmin = new Date(Math.min(...ds));
+                    const dmax = new Date(Math.max(...ds));
+                    if (!isNaN(dmin) && !isNaN(dmax)) {
+                        dateFromEl.value = fmt(dmin);
+                        dateToEl.value = fmt(dmax);
+                    }
+                }
+                filterAndRender();
+            } catch (err) {
+                alert('Failed to load file: ' + (err.message || err));
+            }
+        });
+    </script>
+</body>
+
+</html>
